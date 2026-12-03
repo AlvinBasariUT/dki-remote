@@ -388,33 +388,101 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   buildTip(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding:
-          const EdgeInsets.only(left: 20.0, right: 16, top: 16.0, bottom: 5),
+          const EdgeInsets.only(left: 16.0, right: 16.0, top: 14.0, bottom: 6),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            children: [
-              if (!isOutgoingOnly)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    translate("Your Desktop"),
-                    style: Theme.of(context).textTheme.titleLarge,
+          // PT DKI Corporate Brand Header (Matches DKI Vantage Sidebar)
+          Container(
+            padding: const EdgeInsets.all(10),
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF23262F) : Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isDark
+                    ? const Color(0xFF2E3340)
+                    : const Color(0xFFE2E8F0),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Image.asset(
+                    'assets/logo-dki.png',
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
                   ),
                 ),
-            ],
-          ),
-          SizedBox(
-            height: 10.0,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "DKI Remote",
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        "PT Duta Kreasi Informatika",
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: isDark
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           if (!isOutgoingOnly)
+            Row(
+              children: [
+                const Icon(
+                  Icons.desktop_windows_rounded,
+                  size: 18,
+                  color: Color(0xFFFFD84D),
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    "Perangkat Anda",
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          const SizedBox(height: 6.0),
+          if (!isOutgoingOnly)
             Text(
-              translate("desk_tip"),
+              "Bagikan ID & Kata Sandi sekali pakai di bawah kepada teknisi resmi PT DKI untuk memulai bantuan jarak jauh.",
               overflow: TextOverflow.clip,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    height: 1.35,
+                  ),
             ),
           if (isOutgoingOnly)
             Text(
@@ -471,19 +539,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
     if (isWindows && !bind.isDisableInstallation()) {
       if (!bind.mainIsInstalled()) {
-        return buildInstallCard(
-            "", bind.isOutgoingOnly() ? "" : "install_tip", "Install",
-            () async {
-          await rustDeskWinManager.closeAllSubWindows();
-          bind.mainGotoInstall();
-        });
+        return buildDkiBrandingCard(context);
       } else if (bind.mainIsInstalledLowerVersion()) {
-        return buildInstallCard(
-            "Status", "Your installation is lower version.", "Click to upgrade",
-            () async {
-          await rustDeskWinManager.closeAllSubWindows();
-          bind.mainUpdateMe();
-        });
+        return buildDkiBrandingCard(context);
       }
     } else if (isMacOS) {
       final isOutgoingOnly = bind.isOutgoingOnly();
@@ -592,6 +650,124 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return Container();
   }
 
+  Widget buildDkiBrandingCard(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    Widget infoItem(IconData icon, Color iconColor, String title, String desc) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 9),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: iconColor.withOpacity(0.14),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Icon(icon, size: 14, color: iconColor),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    desc,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      height: 1.3,
+                      color: isDark
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF475569),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1F232C) : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? const Color(0xFF2E3442) : const Color(0xFFE2E8F0),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 3.5,
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFD84D),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(13, 12, 13, 13),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: const [
+                    Icon(
+                      Icons.verified_user_rounded,
+                      size: 16,
+                      color: Color(0xFF22C55E),
+                    ),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        "Bantuan Remote Resmi",
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                infoItem(
+                  Icons.dns_rounded,
+                  const Color(0xFF3B82F6),
+                  "Server Privat PT DKI",
+                  "Koneksi terenkripsi langsung melalui infrastruktur internal PT DKI.",
+                ),
+                infoItem(
+                  Icons.lock_outline_rounded,
+                  const Color(0xFFFFD84D),
+                  "Kendali Penuh Anda",
+                  "Sesi hanya aktif atas persetujuan Anda & sandi otomatis berubah.",
+                ),
+                infoItem(
+                  Icons.support_agent_rounded,
+                  const Color(0xFF22C55E),
+                  "Terintegrasi DKI Vantage",
+                  "Tidak perlu instalasi tambahan. Kelola tiket lewat DKI Vantage.",
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget buildInstallCard(String title, String content, String btnText,
       GestureTapCallback onPressed,
       {double marginTop = 20.0,
@@ -629,8 +805,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Color.fromARGB(255, 226, 66, 188),
-                  Color.fromARGB(255, 244, 114, 124),
+                  Color(0xFF1E3A8A),
+                  Color(0xFF2563EB),
                 ],
               )),
               padding: EdgeInsets.all(20),
